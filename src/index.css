@@ -1,13 +1,37 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* custom */
+:root{
+  --celestial: #66BFFF;
+  --white: #ffffff;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+html,body,#root {
+  height: 100%;
+}
+
+body {
+  background: linear-gradient(180deg, rgba(102,191,255,0.03), #fff 30%);
+  color: #0f172a;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* Buttons */
+.btn {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl2 font-semibold transition;
+}
+.btn-primary {
+  background: linear-gradient(90deg,var(--celestial), #70D6FF);
+  color: white;
+  box-shadow: 0 6px 18px rgba(102,191,255,0.18);
+}
+.btn-ghost {
+  @apply bg-white border border-gray-200 text-gray-700;
+}
+
+.input {
+  @apply w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-celestial-500 focus:outline-none;
 }
