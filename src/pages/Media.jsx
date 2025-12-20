@@ -2,13 +2,16 @@
 import React, { useEffect, useState } from "react";
 import axios from "../utils/axiosInstance";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function Media() {
   const [sermons, setSermons] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // ✅ NEW: image preview state
+  const [previewImage, setPreviewImage] = useState(null);
 
   const load = async () => {
     setLoading(true);
@@ -37,7 +40,7 @@ export default function Media() {
       }
       const data = Array.isArray(res.data) ? res.data : res.data.items || [];
       setGallery(data.slice(0, 6));
-    } catch (err) {}
+    } catch {}
 
     /* RESOURCE CENTER */
     try {
@@ -45,7 +48,6 @@ export default function Media() {
       try {
         res = await axios.get("/resources?limit=10");
       } catch {
-        // fallback to individual resource endpoints
         const hymns = await axios.get("/resources/hymns");
         const rules = await axios.get("/resources/covenant-rules");
         const studies = await axios.get("/resources/studies");
@@ -72,9 +74,11 @@ export default function Media() {
         <h1 className="text-3xl font-extrabold text-celestial-700">
           Media & Resources
         </h1>
-        <p className="text-gray-600 mt-1">Sermons, photos, videos, hymns and more.</p>
+        <p className="text-gray-600 mt-1">
+          Sermons, photos, videos, hymns and more.
+        </p>
 
-        <Link 
+        <Link
           to="/livestream"
           className="mt-4 inline-block px-4 py-2 bg-celestial-500 text-white rounded-md shadow"
         >
@@ -84,7 +88,9 @@ export default function Media() {
 
       {/* SERMONS */}
       <section>
-        <h2 className="text-xl font-semibold text-celestial-700 mb-3">Latest Sermons</h2>
+        <h2 className="text-xl font-semibold text-celestial-700 mb-3">
+          Latest Sermons
+        </h2>
 
         {loading ? (
           <div className="text-gray-500">Loading sermons...</div>
@@ -99,19 +105,20 @@ export default function Media() {
                 animate={{ opacity: 1, y: 0 }}
                 className="bg-white rounded-xl2 shadow-soft p-4"
               >
-                <div className="font-semibold text-celestial-700">{s.title}</div>
+                <div className="font-semibold text-celestial-700">
+                  {s.title}
+                </div>
                 <div className="text-sm text-gray-500">
-                  {s.preacher || "Unknown"} • {new Date(s.date).toDateString()}
+                  {s.preacher || "Unknown"} •{" "}
+                  {new Date(s.date).toDateString()}
                 </div>
 
-                {/* Audio Player */}
                 {s.audioUrl && (
                   <audio controls className="mt-3 w-full">
                     <source src={s.audioUrl} />
                   </audio>
                 )}
 
-                {/* Video Player */}
                 {s.videoUrl && (
                   <div className="mt-3 aspect-video bg-black rounded-md overflow-hidden">
                     <iframe
@@ -136,26 +143,35 @@ export default function Media() {
 
       {/* PHOTO GALLERY */}
       <section>
-        <h2 className="text-xl font-semibold text-celestial-700 mb-3">Photo Gallery</h2>
+        <h2 className="text-xl font-semibold text-celestial-700 mb-3">
+          Photo Gallery
+        </h2>
 
         <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
           {gallery.length === 0 ? (
-            <div className="text-gray-500 col-span-6">No photos available.</div>
+            <div className="text-gray-500 col-span-6">
+              No photos available.
+            </div>
           ) : (
-            gallery.map((g, i) => (
-              <motion.div
-                key={g._id || g.id || i}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="h-24 w-full overflow-hidden rounded-md"
-              >
-                <img
-                  src={g.url || g.image || g.bannerUrl}
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-              </motion.div>
-            ))
+            gallery.map((g, i) => {
+              const imageUrl = g.url || g.image || g.bannerUrl;
+
+              return (
+                <motion.div
+                  key={g._id || g.id || i}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="h-24 w-full overflow-hidden rounded-md cursor-pointer"
+                  onClick={() => setPreviewImage(imageUrl)}
+                >
+                  <img
+                    src={imageUrl}
+                    alt=""
+                    className="w-full h-full object-cover hover:scale-105 transition"
+                  />
+                </motion.div>
+              );
+            })
           )}
         </div>
 
@@ -168,7 +184,9 @@ export default function Media() {
 
       {/* RESOURCE CENTER */}
       <section>
-        <h2 className="text-xl font-semibold text-celestial-700 mb-3">Resource Center</h2>
+        <h2 className="text-xl font-semibold text-celestial-700 mb-3">
+          Resource Center
+        </h2>
 
         {resources.length === 0 ? (
           <div className="text-gray-500">No resources uploaded.</div>
@@ -182,7 +200,9 @@ export default function Media() {
                 className="p-4 bg-white rounded-xl2 shadow-soft flex items-start justify-between"
               >
                 <div>
-                  <div className="font-semibold text-celestial-700">{r.title}</div>
+                  <div className="font-semibold text-celestial-700">
+                    {r.title}
+                  </div>
                   <div className="text-sm text-gray-500">{r.type}</div>
                 </div>
 
@@ -199,6 +219,38 @@ export default function Media() {
           </div>
         )}
       </section>
+
+      {/* ===============================
+          ✅ IMAGE PREVIEW MODAL
+      =============================== */}
+      <AnimatePresence>
+        {previewImage && (
+          <motion.div
+            className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setPreviewImage(null)}
+          >
+            <motion.img
+              src={previewImage}
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.9 }}
+              className="max-w-full max-h-full rounded-lg shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+
+            {/* CLOSE BUTTON */}
+            <button
+              className="absolute top-4 right-4 text-white text-3xl font-bold"
+              onClick={() => setPreviewImage(null)}
+            >
+              ×
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
     </div>
   );
