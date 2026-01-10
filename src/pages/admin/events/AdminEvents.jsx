@@ -1,4 +1,3 @@
-// src/pages/admin/events/AdminEvents.jsx
 import React, { useEffect, useState, useContext } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import api from "../../../services/api";
@@ -11,6 +10,7 @@ export default function AdminEvents() {
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [uploading, setUploading] = useState(false);
 
   const [form, setForm] = useState({
     title: "",
@@ -20,7 +20,7 @@ export default function AdminEvents() {
     venue: "",
     category: "Service",
     capacity: "",
-    bannerImage: null,
+    bannerImage: "" // Cloudinary URL
   });
 
   const categories = [
@@ -48,6 +48,24 @@ export default function AdminEvents() {
     fetchEvents();
   }, []);
 
+  const uploadToCloudinary = async (file) => {
+    const data = new FormData();
+    data.append("file", file);
+    data.append("upload_preset", "ccc_olutunu_uploads");
+
+    setUploading(true);
+
+    const res = await fetch(
+      "https://api.cloudinary.com/v1_1/dui6ca5j3/image/upload",
+      { method: "POST", body: data }
+    );
+
+    const json = await res.json();
+    setUploading(false);
+
+    return json.secure_url;
+  };
+
   const openCreate = () => {
     setEditingId(null);
     setForm({
@@ -58,7 +76,7 @@ export default function AdminEvents() {
       venue: "",
       category: "Service",
       capacity: "",
-      bannerImage: null,
+      bannerImage: ""
     });
     setModalOpen(true);
   };
@@ -73,7 +91,7 @@ export default function AdminEvents() {
       venue: ev.venue,
       category: ev.category,
       capacity: ev.capacity || "",
-      bannerImage: null,
+      bannerImage: ev.bannerImage || ""
     });
     setModalOpen(true);
   };
@@ -82,23 +100,10 @@ export default function AdminEvents() {
     e.preventDefault();
 
     try {
-      const fd = new FormData();
-      fd.append("title", form.title);
-      fd.append("description", form.description);
-      fd.append("date", form.date);
-      fd.append("time", form.time);
-      fd.append("venue", form.venue);
-      fd.append("category", form.category);
-      fd.append("capacity", form.capacity);
-
-      if (form.bannerImage) {
-        fd.append("bannerImage", form.bannerImage);
-      }
-
       if (editingId) {
-        await api.updateEvent(editingId, fd);
+        await api.updateEvent(editingId, form);
       } else {
-        await api.createEvent(fd);
+        await api.createEvent(form);
       }
 
       setModalOpen(false);
@@ -128,8 +133,7 @@ export default function AdminEvents() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-celestial-700">Events & Schedule</h1>
-
-        <button onClick={openCreate} className="px-4 py-2 bg-celestial-500 text-white rounded-xl2 shadow-soft hover:bg-celestial-600 transition">
+        <button onClick={openCreate} className="px-4 py-2 bg-celestial-500 text-white rounded-xl2">
           + Create Event
         </button>
       </div>
@@ -141,24 +145,21 @@ export default function AdminEvents() {
           <div className="text-gray-500">No events yet.</div>
         ) : (
           events.map((ev) => (
-            <motion.div key={ev._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-4 bg-white rounded-xl2 shadow-soft">
-              <div className="flex justify-between items-start gap-4">
+            <motion.div key={ev._id} className="p-4 bg-white rounded-xl2 shadow-soft">
+              <div className="flex gap-4">
                 {ev.bannerImage && (
-                  <img src={ev.bannerImage} className="h-20 w-28 object-cover rounded-md" alt="Banner" />
+                  <img src={ev.bannerImage} className="h-20 w-28 object-cover rounded-md" />
                 )}
-
                 <div className="flex-1">
-                  <h2 className="text-lg font-semibold">{ev.title}</h2>
-                  <p className="text-gray-600 text-sm">{ev.description}</p>
-
-                  <div className="text-xs text-gray-500 mt-2">{new Date(ev.date).toDateString()} — {ev.time}</div>
-                  <div className="text-xs text-gray-500">{ev.venue}</div>
-                  <div className="text-xs font-medium text-celestial-700">Category: {ev.category}</div>
+                  <h2 className="font-semibold">{ev.title}</h2>
+                  <p className="text-sm text-gray-600">{ev.description}</p>
+                  <div className="text-xs text-gray-500">
+                    {new Date(ev.date).toDateString()} • {ev.time}
+                  </div>
                 </div>
-
                 <div className="flex flex-col gap-2">
-                  <button onClick={() => openEdit(ev)} className="px-3 py-1 bg-celestial-100 text-celestial-700 rounded-md hover:bg-celestial-200">Edit</button>
-                  <button onClick={() => deleteEvent(ev._id)} className="px-3 py-1 bg-red-100 text-red-600 rounded-md hover:bg-red-200">Delete</button>
+                  <button onClick={() => openEdit(ev)} className="px-3 py-1 bg-celestial-100">Edit</button>
+                  <button onClick={() => deleteEvent(ev._id)} className="px-3 py-1 bg-red-100">Delete</button>
                 </div>
               </div>
             </motion.div>
@@ -168,59 +169,52 @@ export default function AdminEvents() {
 
       <AnimatePresence>
         {modalOpen && (
-          <motion.div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} exit={{ scale: 0.8 }} className="bg-white w-11/12 max-w-lg p-6 rounded-xl2 shadow-xl">
-              <h2 className="text-lg font-bold text-celestial-700 mb-4">{editingId ? "Edit Event" : "Create Event"}</h2>
-
+          <motion.div className="fixed inset-0 bg-black/40 flex items-center justify-center">
+            <motion.div className="bg-white p-6 w-full max-w-lg rounded-xl2">
               <form onSubmit={handleSubmit} className="space-y-4">
-                {/* form fields (same as before) */}
-                <div>
-                  <label className="text-sm font-medium">Title</label>
-                  <input type="text" className="input input-bordered w-full mt-1" value={form.title} required onChange={(e) => setForm({ ...form, title: e.target.value })} />
-                </div>
+                <input className="input w-full" placeholder="Title"
+                  value={form.title}
+                  onChange={e => setForm({ ...form, title: e.target.value })}
+                />
 
-                <div>
-                  <label className="text-sm font-medium">Description</label>
-                  <textarea rows={3} className="textarea textarea-bordered w-full mt-1" required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}></textarea>
-                </div>
+                <textarea className="textarea w-full" placeholder="Description"
+                  value={form.description}
+                  onChange={e => setForm({ ...form, description: e.target.value })}
+                />
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm font-medium">Date</label>
-                    <input type="date" className="input input-bordered w-full mt-1" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-                  </div>
+                <input type="date" className="input w-full"
+                  value={form.date}
+                  onChange={e => setForm({ ...form, date: e.target.value })}
+                />
 
-                  <div>
-                    <label className="text-sm font-medium">Time</label>
-                    <input type="time" className="input input-bordered w-full mt-1" required value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
-                  </div>
-                </div>
+                <input type="time" className="input w-full"
+                  value={form.time}
+                  onChange={e => setForm({ ...form, time: e.target.value })}
+                />
 
-                <div>
-                  <label className="text-sm font-medium">Venue</label>
-                  <input type="text" className="input input-bordered w-full mt-1" required value={form.venue} onChange={(e) => setForm({ ...form, venue: e.target.value })} />
-                </div>
+                <input className="input w-full" placeholder="Venue"
+                  value={form.venue}
+                  onChange={e => setForm({ ...form, venue: e.target.value })}
+                />
 
-                <div>
-                  <label className="text-sm font-medium">Category</label>
-                  <select className="select select-bordered w-full mt-1" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                    {categories.map((c) => (<option key={c}>{c}</option>))}
-                  </select>
-                </div>
+                <input type="file" accept="image/*"
+                  onChange={async e => {
+                    const url = await uploadToCloudinary(e.target.files[0]);
+                    setForm({ ...form, bannerImage: url });
+                  }}
+                />
 
-                <div>
-                  <label className="text-sm font-medium">Capacity</label>
-                  <input type="number" min="0" className="input input-bordered w-full mt-1" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} />
-                </div>
+                {uploading && <div className="text-sm text-gray-500">Uploading image...</div>}
 
-                <div>
-                  <label className="text-sm font-medium">Banner Image</label>
-                  <input type="file" accept="image/*" className="file-input file-input-bordered w-full mt-1" onChange={(e) => setForm({ ...form, bannerImage: e.target.files[0] })} />
-                </div>
+                {form.bannerImage && (
+                  <img src={form.bannerImage} className="h-32 object-cover rounded-md" />
+                )}
 
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 bg-gray-100 rounded-md">Cancel</button>
-                  <button type="submit" className="px-4 py-2 bg-celestial-500 text-white rounded-md hover:bg-celestial-600">{editingId ? "Update" : "Create"}</button>
+                  <button type="button" onClick={() => setModalOpen(false)}>Cancel</button>
+                  <button type="submit" className="bg-celestial-500 text-white px-4 py-2 rounded-md">
+                    Save
+                  </button>
                 </div>
               </form>
             </motion.div>

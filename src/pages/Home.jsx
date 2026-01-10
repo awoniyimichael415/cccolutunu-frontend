@@ -253,10 +253,6 @@ export default function Home() {
                         <div className="text-sm text-gray-500">{new Date(events[0].date).toDateString()} {events[0].time || ""}</div>
                         <div className="text-sm text-gray-600 mt-2 line-clamp-3">{events[0].description}</div>
 
-                        <div className="mt-3 flex gap-2">
-                          <Link to={`/events/${events[0]._id || events[0].id}`} className="px-3 py-2 bg-celestial-500 text-white rounded-md">View & Register</Link>
-                          <Link to="/events" className="px-3 py-2 bg-white border rounded-md">All Events</Link>
-                        </div>
                       </div>
                     </div>
                   </div>

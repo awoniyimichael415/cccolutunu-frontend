@@ -171,9 +171,9 @@ export default function Give() {
           Bank Transfer Option
         </div>
         <div className="text-gray-700 text-sm mt-1">
-          CCC Olutunu Cathedral
+          CCC Olutunu Parish
           <br />
-          Zenith Bank — 1234567890
+          FCMB — 9051089016
         </div>
       </motion.div>
     </div>

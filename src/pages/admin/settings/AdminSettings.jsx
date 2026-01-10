@@ -18,6 +18,7 @@ export default function AdminSettings() {
     instagram: "",
     website: "",
     logoUrl: "",
+    weeklyVerse: "", // ✅ NEW
     enableDonations: true,
     enableLivestream: true,
     enableTestimonies: true,
@@ -96,6 +97,22 @@ export default function AdminSettings() {
             placeholder="About Church"
             value={form.about}
             onChange={(e) => setForm({ ...form, about: e.target.value })}
+          />
+        </div>
+
+        {/* ✅ Weekly Bible Verse */}
+        <div className="space-y-2">
+          <label className="font-medium text-gray-700">
+            Weekly Bible Verse
+          </label>
+          <textarea
+            className="textarea textarea-bordered w-full"
+            rows={3}
+            placeholder='Example: "The Lord is my shepherd; I shall not want." — Psalm 23:1'
+            value={form.weeklyVerse || ""}
+            onChange={(e) =>
+              setForm({ ...form, weeklyVerse: e.target.value })
+            }
           />
         </div>
 

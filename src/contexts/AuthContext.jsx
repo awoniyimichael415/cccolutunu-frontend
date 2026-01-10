@@ -1,14 +1,21 @@
-import React, { createContext, useEffect, useState } from "react";
+import React, { createContext, useEffect, useState, useContext } from "react";
 import api from "../services/api";
 import { useNavigate } from "react-router-dom";
 
 export const AuthContext = createContext();
 
+// ✅ ADD THIS HOOK
+export const useAuth = () => {
+  return useContext(AuthContext);
+};
+
 export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
   const [token, setToken] = useState(localStorage.getItem("ccc_token"));
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem("ccc_user") || "null"));
+  const [user, setUser] = useState(
+    JSON.parse(localStorage.getItem("ccc_user") || "null")
+  );
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -35,7 +42,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ token, user, login, logout, loading, setLoading }}>
+    <AuthContext.Provider
+      value={{ token, user, login, logout, loading, setLoading }}
+    >
       {children}
     </AuthContext.Provider>
   );

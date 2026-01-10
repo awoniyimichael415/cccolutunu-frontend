@@ -19,21 +19,21 @@ export default function Header() {
   return (
     <header className="bg-white shadow-sm sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-24">
 
           {/* LOGO */}
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-4">
             <img
               src="/logo.png"
               alt="CCC OLUTUNU CATHEDRAL"
-              className="h-10 w-10 object-contain"
+              className="w-[150px] h-[100px] object-contain"
             />
             <div className="leading-tight">
-              <div className="font-bold text-celestial-700">
-                CCC OLUTUNU CATHEDRAL
+              <div className="font-bold text-celestial-700 text-lg">
+                OLUTUNU CATHEDRAL
               </div>
-              <div className="text-xs text-gray-500">
-                Celestial Church of Christ
+              <div className="text-sm text-gray-500">
+                City of Light
               </div>
             </div>
           </Link>
@@ -76,7 +76,6 @@ export default function Header() {
             </div>
 
             <Link to="/give" className="text-sm text-gray-700 hover:text-celestial-600">Give</Link>
-            <Link to="/groups" className="text-sm text-gray-700 hover:text-celestial-600">My Group</Link>
             <Link to="/contact" className="text-sm text-gray-700 hover:text-celestial-600">Contact</Link>
             <Link to="/profile" className="text-sm text-gray-700 hover:text-celestial-600">Profile</Link>
           </nav>

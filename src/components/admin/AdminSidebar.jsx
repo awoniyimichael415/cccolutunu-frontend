@@ -13,7 +13,6 @@ const items = [
   { to: "/admin/groups", label: "Groups", icon: "👥" },
   { to: "/admin/members", label: "Members", icon: "🧑‍🤝‍🧑" },
   { to: "/admin/donations", label: "Donations", icon: "💝" },
-  { to: "/admin/resources", label: "Resource Center", icon: "📚" },
   { to: "/admin/users", label: "Users", icon: "🧑" },
   { to: "/admin/settings", label: "Settings", icon: "⚙️" },
 ];
